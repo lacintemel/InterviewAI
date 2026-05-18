@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.pyc
+instance/
+.env
+.env.*
+.vscode/
+venv/
+env/
+.venv/
+.idea/
+*.sqlite3
+bulk_questions*.json

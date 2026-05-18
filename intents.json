@@ -1,0 +1,104 @@
+{
+  "dialogue_management": [
+    {
+      "tag": "greeting",
+      "patterns": ["hello", "start the interview", "hi"],
+      "responses": ["Welcome to the mock interview. Could you please state your full name to begin?"]
+    },
+    {
+      "tag": "sector_prompt",
+      "patterns": ["my name is", "i am", "full name"],
+      "responses": ["Thank you, {user_name}. Which field would you like to be interviewed for? (e.g., Engineering, Healthcare)"]
+    }
+    
+    ,{
+      "tag": "thanks",
+      "patterns": ["thank you", "thanks", "tesekkurler", "sağol", "saol"],
+      "responses": ["You're welcome. Please provide your answer to the last question."]
+    },
+    {
+      "tag": "no_answer",
+      "patterns": ["i don't know", "bilmiyorum", "no answer", "next question"],
+      "responses": ["If you are unsure, try to elaborate on related concepts. The next question will now be presented:"]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": ["goodbye", "bye", "görüşürüz", "quit", "exit"],
+      "responses": ["Thank you for your time. The interview will now stop. You can check your scores."]
+    }
+
+  ],
+  
+  "sectors": [
+    {
+      "name": "Engineering",
+      "roles": [
+        {
+          "title": "Software Developer",
+          "description": "Focuses on software architecture, algorithms, and collaborative problem-solving.",
+          "soru_havuzu": {
+            "sektor_rol_60": [
+              {
+                "id": "E01",
+                "question": "Describe the core principles of SOLID and provide a real-world example where violating one caused a major technical setback.",
+                "anahtar_terimler": ["single responsibility", "open-closed", "Liskov", "interface segregation", "dependency inversion"],
+                "ref_cevap": "SOLID is an acronym for five design principles. The Single Responsibility Principle states that a module should only have one reason to change..."
+              }
+            ],
+            "title_30": [
+              {
+                "id": "E02",
+                "question": "Explain the concept of eventual consistency in distributed systems and discuss the trade-offs involved in choosing it over strong consistency.",
+                "anahtar_terimler": ["CAP theorem", "latency", "data integrity", "read-after-write"],
+                "ref_cevap": "Eventual consistency is a consistency model used in distributed computing. It guarantees that if no new updates are made to a given data item, eventually all accesses to that item will return the last updated value..."
+              }
+            ],
+            "klasik_10": [
+              {
+                "id": "E03",
+                "question": "Tell me about a time you had a technical disagreement with a colleague. How did you resolve the conflict?",
+                "anahtar_terimler": ["communication", "data-driven", "compromise", "consensus"],
+                "ref_cevap": "I encountered a situation where a colleague and I disagreed on the choice of database. My approach was to..."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Healthcare",
+      "roles": [
+        {
+          "title": "Nurse",
+          "description": "Focuses on patient safety, emergency protocols, and ethical dilemmas.",
+          "soru_havuzu": {
+            "sektor_rol_60": [
+              {
+                "id": "H01",
+                "question": "A patient's primary language is not English, and the interpreter is unavailable. How do you ensure informed consent is properly obtained for an urgent procedure?",
+                "anahtar_terimler": ["ethics", "patient safety", "hospital policy", "communication tools", "documentation"],
+                "ref_cevap": "I would first attempt to use available hospital resources like video remote interpreting or documented language lines. Patient safety is paramount, so..."
+              }
+            ],
+            "title_30": [
+              {
+                "id": "H02",
+                "question": "Describe the critical steps and rationale behind your decision-making process during a Code Blue (cardiac arrest) situation.",
+                "anahtar_terimler": ["ACLS", "CPR", "team assignment", "documentation", "defibrillation"],
+                "ref_cevap": "During a Code Blue, my immediate priority is to initiate CPR and follow ACLS protocols. This involves checking the rhythm, administering necessary drugs, and..."
+              }
+            ],
+            "klasik_10": [
+              {
+                "id": "H03",
+                "question": "How do you manage professional boundaries and emotional fatigue when dealing with long-term, critically ill patients?",
+                "anahtar_terimler": ["self-care", "debriefing", "professionalism", "support system"],
+                "ref_cevap": "Maintaining professional boundaries is essential for both the patient's and my own well-being. I utilize team debriefing sessions and..."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
