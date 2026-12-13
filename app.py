@@ -3,7 +3,7 @@ import time
 import json
 import copy 
 import traceback 
-import uuid 
+
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, current_app
 # InterviewState ve InterviewSession modellerinin models.py'den geldiği varsayılır
@@ -16,8 +16,9 @@ import llm_service # LLM çağrıları için gerekli
 
 # --- Uygulama Yapılandırması ---
 app = Flask(__name__)
-# GİZLİ ANAHTAR: production'da SECRET_KEY ortam değişkeninden verilmeli.
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or str(uuid.uuid4())
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', '')
+if not app.config['SECRET_KEY'].strip():
+    raise RuntimeError('Set a shared SECRET_KEY for all InterviewAI workers.')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///interview_db.sqlite'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -27,9 +28,6 @@ app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=1)
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SESSION_COOKIE_SECURE') == '1'
-
-# KRİTİK AYAR: Sunucu yeniden başlatıldığında yeni bir belirteç oluştur.
-app.config['SERVER_START_TOKEN'] = str(uuid.uuid4())
 
 db.init_app(app)
 
@@ -112,11 +110,9 @@ def login():
             user = User.query.filter_by(username=username).first()
 
         if user and user.check_password(password):
+            session.clear()
             session['user_id'] = user.id
             session['username'] = user.username
-            
-            # Sunucu belirtecini oturuma kaydet.
-            session['server_token'] = current_app.config['SERVER_START_TOKEN']
             
             # Bot state'i sıfırlıyoruz ve DB'ye kaydedip ID'yi alıyoruz
             initial_state = interview_bot.INITIAL_BOT_STATE.copy()
@@ -145,31 +141,14 @@ def logout():
                 db.session.delete(state_obj)
                 db.session.commit()
                 
-    session.pop('user_id', None)
-    session.pop('username', None)
-    session.pop('bot_state_id', None) 
-    session.pop('server_token', None) 
+    session.clear()
     return redirect(url_for('login'))
 
 # --- Ana Mülakat ve API Yönlendirmeleri ---
 
-# Oturumun geçerliliğini kontrol eden yardımcı fonksiyon
-def check_session_validity():
-    session_token = session.get('server_token')
-    current_token = current_app.config['SERVER_START_TOKEN']
-    
-    if not session_token or session_token != current_token:
-        # Oturumu tamamen temizle (zorla logout)
-        session.pop('user_id', None)
-        session.pop('username', None)
-        session.pop('bot_state_id', None)
-        session.pop('server_token', None)
-        return False # Geçersiz oturum
-    return True # Geçerli oturum
-
 @app.route('/')
 def index():
-    if 'user_id' not in session or not check_session_validity():
+    if 'user_id' not in session:
         return redirect(url_for('login'))
     
     return redirect(url_for('interview'))
@@ -177,7 +156,7 @@ def index():
 @app.route('/interview')
 def interview():
     # Güvenlik Kontrolü 1: Kullanıcı Girişi ve Sunucu Yeniden Başlatma Kontrolü
-    if 'user_id' not in session or not check_session_validity():
+    if 'user_id' not in session:
         return redirect(url_for('login'))
     
     # Bot state'i sıfırlıyoruz.
@@ -206,7 +185,7 @@ def interview():
 @app.route('/api/start_interview')
 def get_initial_greeting():
     """Botun ilk karşılama mesajlarını döndürür."""
-    if 'user_id' not in session or not check_session_validity():
+    if 'user_id' not in session:
         return jsonify({"response": "ERROR: Authentication required."}), 401
     
     current_state = get_bot_state(session.get('bot_state_id'))
@@ -225,7 +204,7 @@ def get_initial_greeting():
 @app.route('/get_response')
 def get_bot_response():
     """Kullanıcı girdisini alır, Dialogue Manager'a gönderir ve cevabı döndürür."""
-    if 'user_id' not in session or not check_session_validity():
+    if 'user_id' not in session:
         return jsonify({"response": "ERROR: Authentication required."}), 401
         
     user_message = request.args.get('msg')
@@ -315,7 +294,7 @@ def add_user_question():
     Kullanıcının eklediği soruyu alır, LLM'den referans cevabını üretir ve DB'ye kaydeder.
     """
     # 1. Güvenlik Kontrolü
-    if 'user_id' not in session or not check_session_validity():
+    if 'user_id' not in session:
         return jsonify({"success": False, "message": "Authentication required."}), 401
 
     data = request.get_json(silent=True) or {}
